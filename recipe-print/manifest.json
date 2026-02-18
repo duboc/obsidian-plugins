@@ -1,0 +1,10 @@
+{
+  "id": "recipe-print",
+  "name": "Recipe Print",
+  "version": "1.0.0",
+  "minAppVersion": "1.4.0",
+  "description": "Export recipe notes to beautiful printable HTML pages.",
+  "author": "duboc",
+  "authorUrl": "https://github.com/duboc",
+  "isDesktopOnly": true
+}

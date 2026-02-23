@@ -323,31 +323,67 @@ export class RecipeParser {
       if (heading.includes("preparo") || heading.includes("modo")) {
         let stepNum = 0;
         let currentStep: Step | null = null;
+        // Track sub-item numbering within an H3 block
+        let subItemNum = 0;
 
         const flushStep = () => {
-          if (currentStep) steps.push(currentStep);
+          if (currentStep) {
+            currentStep.text = currentStep.text.trim();
+            steps.push(currentStep);
+          }
+        };
+
+        const appendLine = (html: string) => {
+          if (currentStep) {
+            currentStep.text += (currentStep.text ? "\n" : "") + html;
+          }
         };
 
         for (const line of sec.lines) {
           if (line.k === "h3") {
             flushStep();
             stepNum++;
-            // H3 title: "1. Base da massa" or "Fazer o dashi" — strip leading number
+            subItemNum = 0;
+            // Strip leading "1. " numbering from H3 titles
             const raw = (line as { k: "h3"; text: string }).text.replace(/^\d+\.\s*/, "");
             currentStep = { num: stepNum, title: renderInline(raw), text: "" };
-          } else if (line.k === "ordered" && !currentStep) {
-            // Flat numbered steps without H3 grouping
+          } else if (line.k === "ordered") {
             const l = line as { k: "ordered"; num: number; text: string };
-            steps.push({ num: l.num, title: "", text: renderInline(l.text) });
-          } else if (line.k === "callout-tip" && currentStep) {
-            currentStep.text += ` <span class="tip">💡 ${renderInline((line as { k: "callout-tip"; text: string }).text)}</span>`;
-          } else if (line.k === "callout-warn" && currentStep) {
-            currentStep.text += ` <span class="warn">⚠️ ${renderInline((line as { k: "callout-warn"; text: string }).text)}</span>`;
-          } else if (line.k === "text" && currentStep) {
-            currentStep.text += " " + renderInline((line as { k: "text"; text: string }).text);
-          } else if (line.k === "blockquote" && currentStep) {
-            currentStep.text += " " + renderInline((line as { k: "blockquote"; text: string }).text);
+            if (!currentStep) {
+              // Flat mode: no H3 grouping — each ordered item is its own step
+              steps.push({ num: l.num, title: "", text: renderInline(l.text) });
+            } else {
+              // H3 mode: ordered items are sub-steps within the current H3
+              subItemNum++;
+              appendLine(`<span class="sub-item"><span class="sub-num">${subItemNum}.</span> ${renderInline(l.text)}</span>`);
+            }
+          } else if (line.k === "unordered") {
+            const text = renderInline((line as { k: "unordered"; text: string }).text);
+            if (currentStep) {
+              appendLine(`<span class="sub-item"><span class="sub-bullet">—</span> ${text}</span>`);
+            }
+          } else if (line.k === "callout-tip") {
+            const text = renderInline((line as { k: "callout-tip"; text: string }).text);
+            if (currentStep) {
+              appendLine(`<span class="tip">💡 ${text}</span>`);
+            }
+          } else if (line.k === "callout-warn") {
+            const text = renderInline((line as { k: "callout-warn"; text: string }).text);
+            if (currentStep) {
+              appendLine(`<span class="warn">⚠️ ${text}</span>`);
+            }
+          } else if (line.k === "text") {
+            const text = renderInline((line as { k: "text"; text: string }).text);
+            if (currentStep && text) {
+              appendLine(`<span class="step-text">${text}</span>`);
+            }
+          } else if (line.k === "blockquote") {
+            const text = renderInline((line as { k: "blockquote"; text: string }).text);
+            if (currentStep && text) {
+              appendLine(`<span class="step-text">${text}</span>`);
+            }
           }
+          // blank / hr / h2 — intentionally ignored inside step section
         }
         flushStep();
         continue;

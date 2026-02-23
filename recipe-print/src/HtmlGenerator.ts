@@ -76,9 +76,13 @@ const CSS = `
   .passo:last-child { margin-bottom: 0; }
   .passo-num { font-family: 'Shippori Mincho', serif; font-size: 18px; font-weight: 700; color: var(--ocre); line-height: 1; }
   .passo-titulo { font-family: 'Shippori Mincho', serif; font-size: 12.5px; font-weight: 600; margin-bottom: 3px; }
-  .passo-texto { font-size: 11px; line-height: 1.65; color: #3d3830; }
-  .passo-texto .tip { display: block; margin-top: 4px; font-size: 10px; color: #3a6b47; font-style: italic; }
-  .passo-texto .warn { display: block; margin-top: 4px; font-size: 10px; color: #8b4010; font-style: italic; }
+  .passo-texto { font-size: 11px; line-height: 1.65; color: #3d3830; display: flex; flex-direction: column; gap: 3px; }
+  .passo-texto .tip { display: block; margin-top: 2px; font-size: 10px; color: #3a6b47; font-style: italic; }
+  .passo-texto .warn { display: block; margin-top: 2px; font-size: 10px; color: #8b4010; font-style: italic; }
+  .passo-texto .sub-item { display: flex; gap: 5px; align-items: baseline; }
+  .passo-texto .sub-num { font-family: 'Shippori Mincho', serif; font-size: 10.5px; font-weight: 600; color: var(--ocre); min-width: 14px; flex-shrink: 0; }
+  .passo-texto .sub-bullet { color: var(--linha); min-width: 14px; flex-shrink: 0; }
+  .passo-texto .step-text { display: block; }
 
   /* notas */
   .notas { margin-top: 20px; padding-top: 14px; border-top: 1px solid var(--linha); }
@@ -204,7 +208,7 @@ function renderSteps(steps: Step[]): string {
       <span class="passo-num">${s.num}</span>
       <div>
         ${s.title ? `<p class="passo-titulo" contenteditable="true">${s.title}</p>` : ""}
-        ${s.text ? `<p class="passo-texto" contenteditable="true">${s.text.trim()}</p>` : ""}
+        ${s.text ? `<div class="passo-texto" contenteditable="true">${s.text}</div>` : ""}
       </div>
     </div>`).join("");
 }

@@ -1,5 +1,7 @@
 # Recipe Print — Obsidian Plugin
 
+🌐 **[Leia em Português](./README.pt-BR.md)**
+
 Export any recipe note to a beautiful, **print-optimized HTML page** that opens directly in your browser.
 
 ![Recipe Print preview](https://raw.githubusercontent.com/duboc/obsidian-plugins/main/recipe-print/assets/preview.png)

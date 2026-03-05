@@ -1,5 +1,7 @@
 # obsidian-plugins
 
+🌐 **[Leia em Português](./README.pt-BR.md)**
+
 Personal Obsidian plugins by [@duboc](https://github.com/duboc).
 
 ---
